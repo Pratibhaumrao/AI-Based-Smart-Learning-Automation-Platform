@@ -1,0 +1,130 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}My Progress{% endblock %}
+{% block content %}
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:2px">Learning Progress 📈</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.88rem">Track your journey across all enrolled courses</p>
+</div>
+
+<!-- Summary stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3 fade-up fade-up-1">
+    <div class="stat-card primary">
+      <div class="stat-icon primary"><i class="fas fa-book-open"></i></div>
+      <div class="stat-value">{{ enrollments.count }}</div>
+      <div class="stat-label">Courses Enrolled</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-2">
+    <div class="stat-card success">
+      <div class="stat-icon success"><i class="fas fa-circle-check"></i></div>
+      <div class="stat-value">{% with done=0 %}{% for e in enrollments %}{% if e.progress == 100 %}{% with done=done|add:1 %}{% endwith %}{% endif %}{% endfor %}{{ enrollments|length }}{% endwith %}</div>
+      <div class="stat-label">Quiz Attempts</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-3">
+    <div class="stat-card accent">
+      <div class="stat-icon accent"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-value">{{ attendance }}</div>
+      <div class="stat-label">Days Attended</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-4">
+    <div class="stat-card warning">
+      <div class="stat-icon warning"><i class="fas fa-pen-to-square"></i></div>
+      <div class="stat-value">{{ results.count }}</div>
+      <div class="stat-label">Quizzes Taken</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Course Progress -->
+  <div class="col-lg-6">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 style="font-weight:700;margin:0">Course Progress</h5>
+      </div>
+      <div class="card-glass-body">
+        {% for e in enrollments %}
+        <div style="margin-bottom:20px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+            <span style="font-size:1.6rem">{{ e.course.emoji }}</span>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.course.title }}</div>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;color:{% if e.progress == 100 %}var(--success){% elif e.progress >= 50 %}var(--primary){% else %}var(--accent2){% endif %};margin-left:8px">{{ e.progress }}%</div>
+              </div>
+              <div style="font-size:.75rem;color:rgba(13,15,26,.4);margin-bottom:6px">{{ e.course.category }} · Enrolled {{ e.enrolled_at|date:"M d" }}</div>
+              <div class="progress-bar-custom">
+                <div class="progress-fill" style="width:{{ e.progress }}%;background:{% if e.progress == 100 %}linear-gradient(90deg,var(--success),#34D399){% elif e.progress >= 50 %}linear-gradient(90deg,var(--primary),var(--accent)){% else %}linear-gradient(90deg,var(--accent2),#FCD34D){% endif %}"></div>
+              </div>
+            </div>
+          </div>
+          {% if e.progress == 100 %}
+          <div style="font-size:.75rem;color:var(--success);font-weight:600;margin-left:44px"><i class="fas fa-trophy"></i> Completed!</div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:40px">
+          <div style="font-size:3rem;margin-bottom:12px">📚</div>
+          <p style="color:rgba(13,15,26,.4)">No courses enrolled yet</p>
+          <a href="{% url 'courses' %}" class="btn-primary-custom" style="display:inline-flex;margin-top:8px">Browse Courses</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz History -->
+  <div class="col-lg-6">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 style="font-weight:700;margin:0">Quiz History</h5>
+      </div>
+      <div class="card-glass-body" style="padding:0">
+        {% if results %}
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Quiz</th>
+              <th>Score</th>
+              <th>Date</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in results %}
+            <tr>
+              <td>
+                <div style="font-weight:600;font-size:.88rem">{{ r.quiz.title }}</div>
+                <div style="font-size:.74rem;color:rgba(13,15,26,.4)">{{ r.quiz.course.title }}</div>
+              </td>
+              <td>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:{% if r.percentage >= 70 %}var(--success){% else %}var(--danger){% endif %}">{{ r.percentage }}%</div>
+                <div style="font-size:.74rem;color:rgba(13,15,26,.4)">{{ r.score }}/{{ r.total }}</div>
+              </td>
+              <td style="font-size:.82rem;color:rgba(13,15,26,.5)">{{ r.taken_at|date:"M d, Y" }}</td>
+              <td>
+                {% if r.percentage >= 70 %}
+                <span style="background:rgba(16,185,129,.1);color:#065F46;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:600"><i class="fas fa-check"></i> Pass</span>
+                {% else %}
+                <span style="background:rgba(239,68,68,.1);color:#991B1B;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:600"><i class="fas fa-xmark"></i> Retry</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div style="text-align:center;padding:40px">
+          <div style="font-size:3rem;margin-bottom:12px">📝</div>
+          <p style="color:rgba(13,15,26,.4)">No quiz attempts yet</p>
+          <a href="{% url 'quizzes' %}" class="btn-primary-custom" style="display:inline-flex;margin-top:8px">Take a Quiz</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

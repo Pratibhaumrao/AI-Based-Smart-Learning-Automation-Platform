@@ -1,0 +1,79 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}My Certificates{% endblock %}
+{% block content %}
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:2px">My Certificates 🏆</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.88rem">Certificates earned by completing courses with 70%+ quiz score</p>
+</div>
+<div class="row g-4">
+  {% for cert in certs %}
+  <div class="col-md-6 col-lg-4 fade-up" style="animation-delay:{{ forloop.counter0 }}00ms;opacity:0">
+    <div class="cert-card">
+      <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#92400E;margin-bottom:8px">Certificate of Completion</div>
+      <div style="font-size:3rem;margin:10px 0">{{ cert.course.emoji }}</div>
+      <div class="cert-title">{{ user.get_full_name|default:user.username }}</div>
+      <div style="font-size:.78rem;color:rgba(13,15,26,.4);margin:4px 0 8px">has successfully completed</div>
+      <div class="cert-course">{{ cert.course.title }}</div>
+      <div style="width:60px;height:3px;background:linear-gradient(90deg,#F59E0B,#FBBF24);border-radius:2px;margin:12px auto"></div>
+      <div class="cert-date">Issued on {{ cert.issued_at|date:"F d, Y" }}</div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:center">
+        <button onclick="printCert(this)" style="background:linear-gradient(135deg,#92400E,#D97706);color:white;border:none;border-radius:8px;padding:8px 16px;font-size:.8rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">
+          <i class="fas fa-download"></i> Download
+        </button>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12" style="text-align:center;padding:80px 20px">
+    <div style="font-size:5rem;margin-bottom:20px">🎓</div>
+    <h3 style="font-weight:800;margin-bottom:10px">No Certificates Yet</h3>
+    <p style="color:rgba(13,15,26,.5);margin-bottom:24px">Complete quizzes with a score of 70% or above to earn certificates.</p>
+    <a href="{% url 'quizzes' %}" class="btn-primary-custom" style="display:inline-flex">
+      <i class="fas fa-pen-to-square"></i> Take a Quiz
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% if certs %}
+<div style="margin-top:32px;background:linear-gradient(135deg,rgba(67,56,202,.06),rgba(6,182,212,.06));border:1px solid rgba(67,56,202,.12);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:center;gap:16px">
+  <div style="font-size:2rem">💡</div>
+  <div>
+    <div style="font-weight:700;font-size:.92rem;margin-bottom:2px">Keep Learning!</div>
+    <div style="font-size:.83rem;color:rgba(13,15,26,.5)">Enroll in more courses and attempt quizzes to earn additional certificates.</div>
+  </div>
+  <a href="{% url 'courses' %}" class="btn-primary-custom" style="margin-left:auto;white-space:nowrap"><i class="fas fa-graduation-cap"></i> Browse Courses</a>
+</div>
+{% endif %}
+<script>
+function printCert(btn) {
+  const card = btn.closest('.cert-card');
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Certificate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f4f6ff;font-family:'DM Sans',sans-serif}
+    .cert{width:750px;background:linear-gradient(135deg,#FFF9E6,#FFFBF0);border:3px solid #F59E0B;border-radius:20px;padding:60px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+    h1{font-family:'Syne',sans-serif;font-weight:800;color:#92400E;font-size:2rem;margin-bottom:8px}
+    .emoji{font-size:4rem;margin:16px 0}
+    .name{font-family:'Syne',sans-serif;font-weight:800;font-size:2.2rem;color:#0D0F1A;margin:12px 0}
+    .course{font-size:1.3rem;font-weight:600;color:#4338CA;margin:8px 0 20px}
+    .line{width:80px;height:4px;background:linear-gradient(90deg,#F59E0B,#FBBF24);border-radius:2px;margin:0 auto 16px}
+    .date{font-size:.9rem;color:rgba(0,0,0,.45)}
+    @media print{body{background:white}.cert{box-shadow:none;border-color:#F59E0B}}
+  </style></head><body>
+  <div class="cert">
+    <h1>Certificate of Completion</h1>
+    <div class="emoji">${card.querySelector('.cert-course').previousElementSibling.previousElementSibling.textContent}</div>
+    <div style="font-size:.9rem;color:rgba(0,0,0,.5);margin-bottom:6px">This certifies that</div>
+    <div class="name">${card.querySelector('.cert-title').textContent}</div>
+    <div style="font-size:.9rem;color:rgba(0,0,0,.5);margin-bottom:8px">has successfully completed</div>
+    <div class="course">${card.querySelector('.cert-course').textContent}</div>
+    <div class="line"></div>
+    <div class="date">${card.querySelector('.cert-date').textContent}</div>
+    <div style="margin-top:32px;padding-top:24px;border-top:1px dashed rgba(0,0,0,.15);font-size:.8rem;color:rgba(0,0,0,.35)">SmartLearn AI Platform · Verified Certificate</div>
+  </div></body></html>`);
+  w.document.close();
+  setTimeout(() => w.print(), 600);
+}
+</script>
+{% endblock %}

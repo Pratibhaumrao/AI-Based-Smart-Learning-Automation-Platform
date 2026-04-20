@@ -1,0 +1,161 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}{{ course.title }}{% endblock %}
+{% block content %}
+<div style="max-width:900px;margin:0 auto">
+  <!-- Header -->
+  <div class="card-glass" style="margin-bottom:24px;padding:28px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:16px">
+        <span style="font-size:3rem">{{ course.emoji }}</span>
+        <div>
+          <h2 style="font-size:1.5rem;font-weight:800;margin:0 0 4px">{{ course.title }}</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="badge-role badge-{{ course.difficulty|lower }}">{{ course.difficulty }}</span>
+            <span style="background:rgba(79,70,229,.1);color:var(--primary);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:600">{{ course.category }}</span>
+            <span style="color:rgba(13,15,26,.4);font-size:.82rem;display:flex;align-items:center;gap:4px"><i class="fas fa-clock"></i> {{ course.duration }}</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-shrink:0">
+        {% if can_manage %}
+        <a href="{% url 'manage_course_content' course.id %}" class="btn-primary-custom">
+          <i class="fas fa-gear"></i> Manage Content
+        </a>
+        {% endif %}
+        {% if user.role == 'student' %}
+          {% if is_enrolled %}
+          <div style="background:rgba(16,185,129,.1);color:#065F46;border-radius:10px;padding:8px 18px;font-size:.85rem;font-weight:700;display:flex;align-items:center;gap:6px">
+            <i class="fas fa-circle-check"></i> Enrolled
+          </div>
+          {% else %}
+          <a href="{% url 'enroll' course.id %}" class="btn-primary-custom">
+            <i class="fas fa-plus"></i> Enroll
+          </a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <p style="margin:16px 0 0;color:rgba(13,15,26,.6);line-height:1.7">{{ course.description }}</p>
+  </div>
+
+  <!-- Stats row -->
+  <div class="row g-3 mb-4">
+    <div class="col-4">
+      <div class="card-glass" style="text-align:center;padding:16px">
+        <div style="font-size:1.6rem;font-weight:800;color:var(--primary)">{{ lectures.count }}</div>
+        <div style="font-size:.78rem;color:rgba(13,15,26,.5)"><i class="fab fa-youtube" style="color:#FF0000"></i> Lectures</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="card-glass" style="text-align:center;padding:16px">
+        <div style="font-size:1.6rem;font-weight:800;color:var(--primary)">{{ enotes.count }}</div>
+        <div style="font-size:.78rem;color:rgba(13,15,26,.5)"><i class="fas fa-file-lines"></i> E-Notes</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="card-glass" style="text-align:center;padding:16px">
+        <div style="font-size:1.6rem;font-weight:800;color:var(--primary)">{{ quizzes.count }}</div>
+        <div style="font-size:.78rem;color:rgba(13,15,26,.5)"><i class="fas fa-pen-to-square"></i> Quizzes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lectures Section -->
+  {% if lectures %}
+  <div class="card-glass mb-4">
+    <div class="card-glass-header"><h5 style="font-weight:700;margin:0"><i class="fab fa-youtube" style="color:#FF0000"></i> Lecture Videos</h5></div>
+    <div class="card-glass-body" style="padding:0">
+      {% for lec in lectures %}
+      <div style="padding:20px;border-bottom:1px solid rgba(0,0,0,.06)">
+        <div style="font-weight:700;font-size:.95rem;margin-bottom:8px">
+          <span style="background:var(--primary);color:white;padding:2px 8px;border-radius:6px;font-size:.75rem;margin-right:8px">{{ forloop.counter }}</span>
+          {{ lec.title }}
+        </div>
+        {% if lec.description %}<div style="font-size:.82rem;color:rgba(13,15,26,.5);margin-bottom:10px">{{ lec.description }}</div>{% endif %}
+        {% with vid_id=lec.youtube_embed_id %}
+        {% if vid_id %}
+        <div style="border-radius:12px;overflow:hidden">
+          <iframe width="100%" height="315" src="https://www.youtube.com/embed/{{ vid_id }}" frameborder="0" allowfullscreen></iframe>
+        </div>
+        {% else %}
+        <a href="{{ lec.youtube_url }}" target="_blank" class="btn-primary-custom" style="display:inline-flex">
+          <i class="fab fa-youtube"></i> Watch on YouTube
+        </a>
+        {% endif %}
+        {% endwith %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- E-Notes Section -->
+  {% if enotes %}
+  <div class="card-glass mb-4">
+    <div class="card-glass-header"><h5 style="font-weight:700;margin:0"><i class="fas fa-file-lines" style="color:var(--primary)"></i> Study Notes</h5></div>
+    <div class="card-glass-body" style="padding:0">
+      {% for note in enotes %}
+      <div style="padding:20px;border-bottom:1px solid rgba(0,0,0,.06)">
+        <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="toggleNote({{ note.id }})">
+          <div style="font-weight:700;font-size:.92rem"><i class="fas fa-file-alt" style="color:var(--primary);margin-right:8px"></i>{{ note.title }}</div>
+          <i class="fas fa-chevron-down" id="note-icon-{{ note.id }}" style="color:rgba(13,15,26,.4);transition:transform .2s"></i>
+        </div>
+        <div id="note-body-{{ note.id }}" style="display:none;margin-top:14px">
+          <div style="background:rgba(0,0,0,.03);border-radius:10px;padding:16px;font-size:.85rem;line-height:1.8;white-space:pre-wrap;font-family:inherit">{{ note.content }}</div>
+          {% if note.file %}
+          <a href="{{ note.file.url }}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:.82rem;color:var(--primary);font-weight:600;background:rgba(79,70,229,.08);padding:6px 14px;border-radius:8px;text-decoration:none">
+            <i class="fas fa-paperclip"></i> Download Attachment
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Quizzes Section -->
+  {% if quizzes %}
+  <div class="card-glass mb-4">
+    <div class="card-glass-header"><h5 style="font-weight:700;margin:0"><i class="fas fa-pen-to-square" style="color:var(--primary)"></i> Assessments</h5></div>
+    <div class="card-glass-body" style="padding:0">
+      {% for quiz in quizzes %}
+      <div style="padding:20px;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:700;font-size:.92rem">{{ quiz.title }}</div>
+          <div style="font-size:.78rem;color:rgba(13,15,26,.4)">{{ quiz.created_at|date:"M d, Y" }}</div>
+        </div>
+        {% if is_enrolled or can_manage %}
+        <a href="{% url 'take_quiz' quiz.id %}" class="btn-primary-custom" style="padding:8px 16px;font-size:.83rem">
+          <i class="fas fa-play"></i> Take Quiz
+        </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not lectures and not enotes and not quizzes %}
+  <div class="card-glass" style="text-align:center;padding:60px">
+    <div style="font-size:4rem;margin-bottom:12px">📭</div>
+    <h4 style="font-weight:700">No content yet</h4>
+    <p style="color:rgba(13,15,26,.5)">The instructor hasn't added content yet.</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function toggleNote(id){
+  const body = document.getElementById('note-body-'+id);
+  const icon = document.getElementById('note-icon-'+id);
+  if(body.style.display === 'none'){
+    body.style.display='block';
+    icon.style.transform='rotate(180deg)';
+  } else {
+    body.style.display='none';
+    icon.style.transform='rotate(0deg)';
+  }
+}
+</script>
+{% endblock %}

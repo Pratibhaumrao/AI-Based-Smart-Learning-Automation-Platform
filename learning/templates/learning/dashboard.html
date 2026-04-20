@@ -1,0 +1,246 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if user.role == 'student' %}
+<!-- Student Dashboard -->
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:4px">Good day, {{ user.first_name|default:user.username }}! 👋</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.9rem">Here's your learning snapshot for today.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3 fade-up fade-up-1">
+    <div class="stat-card primary">
+      <div class="stat-icon primary"><i class="fas fa-book-open"></i></div>
+      <div class="stat-value">{{ enrollments.count }}</div>
+      <div class="stat-label">Enrolled Courses</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-2">
+    <div class="stat-card accent">
+      <div class="stat-icon accent"><i class="fas fa-chart-line"></i></div>
+      <div class="stat-value">{{ avg_score }}%</div>
+      <div class="stat-label">Avg Quiz Score</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-3">
+    <div class="stat-card success">
+      <div class="stat-icon success"><i class="fas fa-award"></i></div>
+      <div class="stat-value">{{ certs }}</div>
+      <div class="stat-label">Certificates</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-4">
+    <div class="stat-card warning">
+      <div class="stat-icon warning"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-value">{{ attendance_days }}</div>
+      <div class="stat-label">Days Attended</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-glass fade-up fade-up-2">
+      <div class="card-glass-header">
+        <h5 style="font-weight:700;margin:0">My Courses</h5>
+        <a href="{% url 'courses' %}" class="btn-outline-custom" style="padding:6px 14px;font-size:.8rem">Browse More</a>
+      </div>
+      <div class="card-glass-body" style="padding:16px">
+        {% for e in enrollments %}
+        <div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--canvas);margin-bottom:10px;border:1px solid rgba(67,56,202,.06)">
+          <div style="font-size:2rem;width:48px;text-align:center">{{ e.course.emoji }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.92rem;margin-bottom:4px">{{ e.course.title }}</div>
+            <div class="progress-bar-custom" style="margin-bottom:4px">
+              <div class="progress-fill" style="width:{{ e.progress }}%"></div>
+            </div>
+            <div style="font-size:.75rem;color:rgba(13,15,26,.45)">{{ e.progress }}% complete</div>
+          </div>
+          <button onclick="updateProgress({{ e.id }}, this)" class="btn-primary-custom" style="padding:8px 14px;font-size:.78rem;white-space:nowrap">
+            <i class="fas fa-plus"></i> +10%
+          </button>
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:40px 20px">
+          <div style="font-size:3rem;margin-bottom:12px">📚</div>
+          <div style="font-weight:600;margin-bottom:8px">No courses yet</div>
+          <a href="{% url 'courses' %}" class="btn-primary-custom">Explore Courses</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-glass fade-up fade-up-3">
+      <div class="card-glass-header">
+        <h5 style="font-weight:700;margin:0">Recent Quiz Results</h5>
+      </div>
+      <div class="card-glass-body" style="padding:16px">
+        {% for r in results %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:10px;background:var(--canvas);margin-bottom:8px;border:1px solid rgba(67,56,202,.06)">
+          <div>
+            <div style="font-size:.88rem;font-weight:600">{{ r.quiz.title }}</div>
+            <div style="font-size:.75rem;color:rgba(13,15,26,.45)">{{ r.taken_at|date:"M d, Y" }}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:{% if r.percentage >= 70 %}var(--success){% else %}var(--danger){% endif %}">{{ r.percentage }}%</div>
+            <div style="font-size:.72rem;color:rgba(13,15,26,.45)">{{ r.score }}/{{ r.total }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:30px;color:rgba(13,15,26,.4);font-size:.88rem">No quiz attempts yet</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% elif user.role == 'teacher' %}
+<!-- Teacher Dashboard -->
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:4px">Instructor Dashboard 👨‍🏫</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.9rem">Manage your courses and student feedback.</p>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3 fade-up fade-up-1">
+    <div class="stat-card primary">
+      <div class="stat-icon primary"><i class="fas fa-book"></i></div>
+      <div class="stat-value">{{ courses.count }}</div>
+      <div class="stat-label">My Courses</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-2">
+    <div class="stat-card warning">
+      <div class="stat-icon warning"><i class="fas fa-star"></i></div>
+      <div class="stat-value">{{ avg_rating }}/5</div>
+      <div class="stat-label">Avg Rating</div>
+    </div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-glass">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">My Courses</h5><a href="{% url 'manage_courses' %}" class="btn-primary-custom" style="padding:7px 14px;font-size:.8rem">+ New Course</a></div>
+      <div class="card-glass-body">
+        {% for c in courses %}
+        <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:10px;background:var(--canvas);margin-bottom:8px">
+          <span style="font-size:1.8rem">{{ c.emoji }}</span>
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:.9rem">{{ c.title }}</div>
+            <div style="font-size:.75rem;color:rgba(13,15,26,.45)">{{ c.category }} · {{ c.difficulty }}</div>
+          </div>
+        </div>
+        {% empty %}<p style="text-align:center;color:rgba(13,15,26,.4);padding:20px">No courses created yet</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-glass">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">Student Feedback</h5></div>
+      <div class="card-glass-body">
+        {% for fb in feedbacks %}
+        <div style="padding:14px;border-radius:10px;background:var(--canvas);margin-bottom:10px;border:1px solid rgba(67,56,202,.06)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:.85rem;font-weight:600">{{ fb.student.get_full_name|default:fb.student.username }}</span>
+            <div class="star-rating">{% for i in "12345" %}<span class="star {% if forloop.counter <= fb.rating %}filled{% else %}empty{% endif %}">★</span>{% endfor %}</div>
+          </div>
+          <p style="font-size:.83rem;color:rgba(13,15,26,.6);margin:0">{{ fb.comment }}</p>
+        </div>
+        {% empty %}<p style="text-align:center;color:rgba(13,15,26,.4);padding:20px">No feedback yet</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% elif user.role == 'admin' %}
+<!-- Admin Dashboard -->
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:4px">Admin Control Center ⚙️</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.9rem">Platform-wide overview and management.</p>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3 fade-up fade-up-1">
+    <div class="stat-card primary">
+      <div class="stat-icon primary"><i class="fas fa-users"></i></div>
+      <div class="stat-value">{{ total_users }}</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-2">
+    <div class="stat-card accent">
+      <div class="stat-icon accent"><i class="fas fa-graduation-cap"></i></div>
+      <div class="stat-value">{{ total_courses }}</div>
+      <div class="stat-label">Total Courses</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-3">
+    <div class="stat-card success">
+      <div class="stat-icon success"><i class="fas fa-list-check"></i></div>
+      <div class="stat-value">{{ total_enrollments }}</div>
+      <div class="stat-label">Enrollments</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-4">
+    <div class="stat-card warning">
+      <div class="stat-icon warning"><i class="fas fa-award"></i></div>
+      <div class="stat-value">{{ total_certificates }}</div>
+      <div class="stat-label">Certificates Issued</div>
+    </div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-glass">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">Recent Users</h5><a href="{% url 'manage_users' %}" class="btn-outline-custom" style="padding:6px 14px;font-size:.8rem">View All</a></div>
+      <div class="card-glass-body" style="padding:0">
+        <table class="table-custom" style="width:100%">
+          <thead><tr><th>User</th><th>Role</th><th>Joined</th></tr></thead>
+          <tbody>
+            {% for u in recent_users %}
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:{{ u.avatar_color }};width:32px;height:32px;font-size:.75rem">{{ u.username|first|upper }}</div><div><div style="font-weight:600;font-size:.88rem">{{ u.get_full_name|default:u.username }}</div><div style="font-size:.75rem;color:rgba(13,15,26,.45)">{{ u.email }}</div></div></div></td>
+              <td><span class="badge-role badge-{{ u.role }}">{{ u.role }}</span></td>
+              <td style="font-size:.82rem;color:rgba(13,15,26,.5)">{{ u.date_joined|date:"M d" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-glass">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">Quick Actions</h5></div>
+      <div class="card-glass-body">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <a href="{% url 'manage_users' %}" class="btn-primary-custom" style="justify-content:center"><i class="fas fa-users-cog"></i> Manage Users</a>
+          <a href="{% url 'manage_courses' %}" class="btn-outline-custom" style="justify-content:center"><i class="fas fa-book-open"></i> Manage Courses</a>
+          <a href="{% url 'reports' %}" class="btn-outline-custom" style="justify-content:center"><i class="fas fa-chart-bar"></i> View Reports</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+async function updateProgress(enrollId, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  const resp = await fetch(`/api/progress/${enrollId}/`, {method:'POST', headers:{'X-CSRFToken':'{{ csrf_token }}'}});
+  const data = await resp.json();
+  const card = btn.closest('[style]');
+  const fill = card.querySelector('.progress-fill');
+  const label = card.querySelector('[style*="complete"]');
+  if(fill) fill.style.width = data.progress + '%';
+  if(label) label.textContent = data.progress + '% complete';
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-plus"></i> +10%';
+  if(data.progress >= 100) { btn.textContent = '✅ Done'; btn.disabled = true; }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'learning/base.html' %}
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-box fade-up">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px">
+      <div style="width:40px;height:40px;background:linear-gradient(135deg,#4338CA,#6366F1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:white">S</div>
+      <div>
+        <div class="auth-title" style="font-size:1.4rem">Welcome back</div>
+        <div class="auth-sub" style="margin:0">Sign in to SmartLearn AI</div>
+      </div>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div style="margin-bottom:16px">
+        <label class="auth-label">Username</label>
+        <input name="username" type="text" class="auth-input" placeholder="Enter your username" required>
+        {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div style="margin-bottom:24px">
+        <label class="auth-label">Password</label>
+        <input name="password" type="password" class="auth-input" placeholder="Enter your password" required>
+        {% if form.password.errors %}<ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% if form.non_field_errors %}
+      <div style="background:rgba(239,68,68,.15);border-radius:8px;padding:10px 14px;margin-bottom:16px">
+        {% for e in form.non_field_errors %}<p style="color:#FCA5A5;font-size:.83rem;margin:0">{{ e }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      <button type="submit" class="auth-btn"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+    </form>
+    <p style="text-align:center;margin-top:20px;font-size:.85rem;color:rgba(255,255,255,.4)">
+      Don't have an account? <a href="{% url 'register' %}" class="auth-link">Create one</a>
+    </p>
+    <div style="margin-top:24px;padding:14px;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid rgba(255,255,255,.08)">
+      <p style="font-size:.75rem;color:rgba(255,255,255,.35);margin:0 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Demo Accounts</p>
+      <p style="font-size:.78rem;color:rgba(255,255,255,.45);margin:2px 0">🎓 student@smartlearn.ai / student123</p>
+      <p style="font-size:.78rem;color:rgba(255,255,255,.45);margin:2px 0">👨‍🏫 teacher@smartlearn.ai / teacher123</p>
+      <p style="font-size:.78rem;color:rgba(255,255,255,.45);margin:2px 0">⚙️ admin@smartlearn.ai / admin123</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

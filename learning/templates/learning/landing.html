@@ -1,0 +1,54 @@
+{% extends 'learning/base.html' %}
+{% block auth_content %}
+<div class="auth-wrapper" style="flex-direction:column;gap:0;min-height:100vh;width:100%">
+  <!-- Hero -->
+  <div style="text-align:center;padding:80px 20px 40px;position:relative;z-index:1;width:100%">
+    <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:50px;padding:8px 20px;margin-bottom:32px">
+      <span style="width:8px;height:8px;background:#6366F1;border-radius:50%;display:inline-block;animation:pulse 2s infinite"></span>
+      <span style="font-size:.82rem;color:rgba(255,255,255,.7);font-weight:500">AI-Powered Learning Platform</span>
+    </div>
+    <h1 style="font-family:'Syne',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:800;color:white;line-height:1.1;margin-bottom:20px">
+      Learn Smarter with<br><span style="background:linear-gradient(135deg,#6366F1,#06B6D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Artificial Intelligence</span>
+    </h1>
+    <p style="font-size:1.1rem;color:rgba(255,255,255,.5);max-width:520px;margin:0 auto 40px;line-height:1.7">
+      Adaptive learning paths, real-time feedback, and AI-driven assessments designed for the future of education.
+    </p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <a href="{% url 'register' %}" style="background:linear-gradient(135deg,#4338CA,#6366F1);color:white;padding:14px 32px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;text-decoration:none;box-shadow:0 8px 32px rgba(67,56,202,.4);transition:all .2s;display:inline-flex;align-items:center;gap:8px">
+        <i class="fas fa-rocket"></i> Get Started Free
+      </a>
+      <a href="{% url 'login' %}" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:white;padding:14px 32px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </a>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:900px;width:100%;margin:0 auto;padding:0 20px 80px;position:relative;z-index:1">
+    {% for feat in features %}{% endfor %}
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:12px">🤖</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:white;margin-bottom:6px">AI Recommendations</div>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.4);line-height:1.6">Personalized content based on your learning behavior</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:12px">📊</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:white;margin-bottom:6px">Progress Tracking</div>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.4);line-height:1.6">Real-time analytics and performance insights</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:12px">🏆</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:white;margin-bottom:6px">Certificates</div>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.4);line-height:1.6">Auto-generated certificates on course completion</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:12px">⚡</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:white;margin-bottom:6px">Smart Quizzes</div>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.4);line-height:1.6">Adaptive assessments that grow with you</div>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+</style>
+{% endblock %}

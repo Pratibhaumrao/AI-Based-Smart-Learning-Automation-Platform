@@ -1,0 +1,67 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}Manage Users{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+  <div>
+    <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:2px">Manage Users</h2>
+    <p style="color:rgba(13,15,26,.5);font-size:.88rem">{{ users.count }} registered users on the platform</p>
+  </div>
+</div>
+
+<!-- Role breakdown pills -->
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+  {% regroup users by role as role_groups %}
+  {% for group in role_groups %}
+  <div style="background:var(--white);border:1px solid rgba(67,56,202,.1);border-radius:50px;padding:8px 18px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow)">
+    <div style="width:8px;height:8px;border-radius:50%;background:{% if group.grouper == 'admin' %}var(--danger){% elif group.grouper == 'teacher' %}var(--accent){% else %}var(--primary){% endif %}"></div>
+    <span style="font-weight:600;font-size:.85rem;text-transform:capitalize">{{ group.grouper }}s</span>
+    <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem">{{ group.list|length }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card-glass">
+  <div class="card-glass-header">
+    <h5 style="font-weight:700;margin:0">All Users</h5>
+    <div style="font-size:.82rem;color:rgba(13,15,26,.4)">Sorted by join date</div>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="avatar" style="background:{{ u.avatar_color }};width:38px;height:38px;font-size:.85rem">{{ u.username|first|upper }}</div>
+              <div>
+                <div style="font-weight:700;font-size:.9rem">{{ u.get_full_name|default:u.username }}</div>
+                <div style="font-size:.74rem;color:rgba(13,15,26,.4)">@{{ u.username }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge-role badge-{{ u.role }}">{{ u.get_role_display }}</span></td>
+          <td style="font-size:.84rem;color:rgba(13,15,26,.6)">{{ u.email }}</td>
+          <td style="font-size:.82rem;color:rgba(13,15,26,.5)">{{ u.date_joined|date:"M d, Y" }}</td>
+          <td>
+            {% if u.is_active %}
+            <span style="background:rgba(16,185,129,.1);color:#065F46;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:600"><i class="fas fa-circle" style="font-size:.4rem;vertical-align:middle"></i> Active</span>
+            {% else %}
+            <span style="background:rgba(239,68,68,.1);color:#991B1B;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:600">Inactive</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

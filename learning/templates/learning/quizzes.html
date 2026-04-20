@@ -1,0 +1,39 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}Quizzes{% endblock %}
+{% block content %}
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:2px">Assessments & Quizzes</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.88rem">Test your knowledge and earn certificates</p>
+</div>
+<div class="row g-4">
+  {% for quiz in quizzes %}
+  <div class="col-md-6 col-lg-4 fade-up" style="animation-delay:{{ forloop.counter0|floatformat:1 }}00ms;opacity:0">
+    <div class="card-glass" style="height:100%">
+      <div style="padding:24px;display:flex;flex-direction:column;height:100%">
+        <div style="font-size:2.5rem;margin-bottom:14px">{{ quiz.course.emoji }}</div>
+        <div style="flex:1">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:4px">{{ quiz.title }}</div>
+          <div style="font-size:.82rem;color:rgba(13,15,26,.5);margin-bottom:12px">{{ quiz.course.title }}</div>
+          {% if quiz.id in taken_ids %}
+          <div style="background:rgba(16,185,129,.1);color:#065F46;border-radius:8px;padding:9px 14px;font-size:.82rem;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px">
+            <i class="fas fa-circle-check"></i> Completed
+          </div>
+          {% else %}
+          <a href="{% url 'take_quiz' quiz.id %}" class="btn-primary-custom" style="width:100%;justify-content:center">
+            <i class="fas fa-pen-to-square"></i> Take Quiz
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12" style="text-align:center;padding:60px">
+    <div style="font-size:4rem;margin-bottom:16px">📝</div>
+    <h4 style="font-weight:700;margin-bottom:8px">No quizzes available</h4>
+    <p style="color:rgba(13,15,26,.5)">Enroll in courses to unlock quizzes</p>
+    <a href="{% url 'courses' %}" class="btn-primary-custom" style="display:inline-flex;margin-top:8px">Browse Courses</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

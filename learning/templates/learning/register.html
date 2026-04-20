@@ -1,0 +1,55 @@
+{% extends 'learning/base.html' %}
+{% block auth_content %}
+<div class="auth-wrapper" style="padding:40px 20px">
+  <div class="auth-box fade-up" style="max-width:500px">
+    <div style="margin-bottom:28px">
+      <div class="auth-title">Create Account</div>
+      <div class="auth-sub">Join SmartLearn AI Platform</div>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div>
+          <label class="auth-label">First Name</label>
+          <input name="first_name" type="text" class="auth-input" placeholder="First name">
+        </div>
+        <div>
+          <label class="auth-label">Last Name</label>
+          <input name="last_name" type="text" class="auth-input" placeholder="Last name">
+        </div>
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="auth-label">Username *</label>
+        <input name="username" type="text" class="auth-input" placeholder="Choose a username" required>
+        {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="auth-label">Email *</label>
+        <input name="email" type="email" class="auth-input" placeholder="your@email.com" required>
+        {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="auth-label">Role *</label>
+        <select name="role" class="auth-input">
+          <option value="student">🎓 Student</option>
+          <option value="teacher">👨‍🏫 Teacher</option>
+        </select>
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="auth-label">Password *</label>
+        <input name="password1" type="password" class="auth-input" placeholder="Create password" required>
+        {% if form.password1.errors %}<ul class="errorlist">{% for e in form.password1.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div style="margin-bottom:24px">
+        <label class="auth-label">Confirm Password *</label>
+        <input name="password2" type="password" class="auth-input" placeholder="Confirm password" required>
+        {% if form.password2.errors %}<ul class="errorlist">{% for e in form.password2.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <button type="submit" class="auth-btn"><i class="fas fa-user-plus"></i> Create Account</button>
+    </form>
+    <p style="text-align:center;margin-top:20px;font-size:.85rem;color:rgba(255,255,255,.4)">
+      Already have an account? <a href="{% url 'login' %}" class="auth-link">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

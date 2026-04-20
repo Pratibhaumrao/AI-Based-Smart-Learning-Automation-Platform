@@ -1,0 +1,144 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block extra_css %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:2px">Platform Reports 📊</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.88rem">Analytics and insights across the entire platform</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3 fade-up fade-up-1">
+    <div class="stat-card primary">
+      <div class="stat-icon primary"><i class="fas fa-award"></i></div>
+      <div class="stat-value">{{ data.total_certs }}</div>
+      <div class="stat-label">Certificates Issued</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3 fade-up fade-up-2">
+    <div class="stat-card accent">
+      <div class="stat-icon accent"><i class="fas fa-chart-line"></i></div>
+      <div class="stat-value">{{ data.quiz_avg|floatformat:1 }}</div>
+      <div class="stat-label">Avg Quiz Score</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Users by Role Donut -->
+  <div class="col-lg-5 fade-up fade-up-2">
+    <div class="card-glass" style="height:100%">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">Users by Role</h5></div>
+      <div class="card-glass-body" style="display:flex;align-items:center;justify-content:center;padding:32px">
+        <div style="position:relative;width:240px;height:240px">
+          <canvas id="roleChart"></canvas>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
+            <div id="donut-center" style="font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--ink)">
+              {{ data.users_by_role|length }}
+            </div>
+            <div style="font-size:.75rem;color:rgba(13,15,26,.4);font-weight:500">Roles</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:0 24px 20px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+        {% for item in data.users_by_role %}
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:10px;height:10px;border-radius:50%;background:{% if item.role == 'student' %}#4338CA{% elif item.role == 'teacher' %}#06B6D4{% else %}#EF4444{% endif %}"></div>
+          <span style="font-size:.8rem;font-weight:600;text-transform:capitalize">{{ item.role }}s</span>
+          <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:.85rem">{{ item.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Courses Bar Chart -->
+  <div class="col-lg-7 fade-up fade-up-3">
+    <div class="card-glass" style="height:100%">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">Top Courses by Enrollment</h5></div>
+      <div class="card-glass-body">
+        <canvas id="coursesChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Raw data table -->
+<div class="card-glass mt-4 fade-up fade-up-4">
+  <div class="card-glass-header"><h5 style="font-weight:700;margin:0">Course Enrollment Breakdown</h5></div>
+  <div style="overflow-x:auto">
+    <table class="table-custom">
+      <thead><tr><th>#</th><th>Course</th><th>Enrollments</th><th>Popularity</th></tr></thead>
+      <tbody>
+        {% for c in data.top_courses %}
+        <tr>
+          <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--primary)">{{ forloop.counter }}</td>
+          <td style="font-weight:600;font-size:.9rem">{{ c.title }}</td>
+          <td>
+            <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1rem">{{ c.c }}</span>
+            <span style="font-size:.75rem;color:rgba(13,15,26,.4);margin-left:2px">students</span>
+          </td>
+          <td style="width:200px">
+            <div class="progress-bar-custom">
+              <div class="progress-fill" style="width:{% if data.top_courses.0.c > 0 %}{% widthratio c.c data.top_courses.0.c 100 %}{% else %}0{% endif %}%"></div>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center;padding:30px;color:rgba(13,15,26,.4)">No enrollment data available</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const roleData = {{ data.users_by_role|safe }};
+const courseData = {{ data.top_courses|safe }};
+
+// Donut
+new Chart(document.getElementById('roleChart'), {
+  type: 'doughnut',
+  data: {
+    labels: roleData.map(d => d.role),
+    datasets: [{
+      data: roleData.map(d => d.count),
+      backgroundColor: ['#4338CA','#06B6D4','#EF4444'],
+      borderWidth: 0,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    cutout: '72%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}` } } },
+    animation: { animateRotate: true, duration: 900 }
+  }
+});
+
+// Bar
+new Chart(document.getElementById('coursesChart'), {
+  type: 'bar',
+  data: {
+    labels: courseData.map(d => d.title.length > 18 ? d.title.substring(0,18)+'…' : d.title),
+    datasets: [{
+      label: 'Enrollments',
+      data: courseData.map(d => d.c),
+      backgroundColor: courseData.map((_,i) => ['#4338CA','#06B6D4','#10B981','#F59E0B','#EF4444'][i % 5] + 'CC'),
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'DM Sans' } }, grid: { color: 'rgba(67,56,202,.06)' } },
+      x: { ticks: { font: { family: 'DM Sans', size: 11 } }, grid: { display: false } }
+    },
+    animation: { duration: 900, easing: 'easeOutQuart' }
+  }
+});
+</script>
+{% endblock %}

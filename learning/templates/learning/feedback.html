@@ -1,0 +1,70 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}Feedback{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-glass">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">Rate a Teacher</h5></div>
+      <div class="card-glass-body">
+        <form method="post">
+          {% csrf_token %}
+          <div style="margin-bottom:16px">
+            <label class="form-label-custom">Select Teacher</label>
+            <select name="teacher" class="form-control-custom">
+              {% for t in teachers %}<option value="{{ t.id }}">{{ t.get_full_name|default:t.username }}</option>{% endfor %}
+            </select>
+          </div>
+          <div style="margin-bottom:16px">
+            <label class="form-label-custom">Rating (1–5)</label>
+            <div style="display:flex;gap:8px;margin-top:4px" id="star-container">
+              {% for i in "12345" %}
+              <span onclick="setRating({{ forloop.counter }})" style="font-size:2rem;cursor:pointer;transition:transform .15s" class="star-btn">☆</span>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="rating" id="rating-val" value="5" required>
+          </div>
+          <div style="margin-bottom:20px">
+            <label class="form-label-custom">Comment</label>
+            <textarea name="comment" class="form-control-custom" rows="4" placeholder="Share your experience..." required></textarea>
+          </div>
+          <button type="submit" class="btn-primary-custom" style="width:100%;justify-content:center"><i class="fas fa-paper-plane"></i> Submit Feedback</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-glass">
+      <div class="card-glass-header"><h5 style="font-weight:700;margin:0">My Feedback History</h5></div>
+      <div class="card-glass-body" style="padding:16px">
+        {% for fb in my_feedbacks %}
+        <div style="padding:16px;border-radius:12px;background:var(--canvas);margin-bottom:10px;border:1px solid rgba(67,56,202,.06)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+            <div>
+              <div style="font-weight:700;font-size:.9rem">{{ fb.teacher.get_full_name|default:fb.teacher.username }}</div>
+              <div style="font-size:.75rem;color:rgba(13,15,26,.4)">{{ fb.created_at|date:"M d, Y" }}</div>
+            </div>
+            <div class="star-rating">{% for i in "12345" %}<span class="star {% if forloop.counter <= fb.rating %}filled{% else %}empty{% endif %}">★</span>{% endfor %}</div>
+          </div>
+          <p style="font-size:.85rem;color:rgba(13,15,26,.65);margin:0;line-height:1.6">{{ fb.comment }}</p>
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:40px;color:rgba(13,15,26,.4)">
+          <div style="font-size:3rem;margin-bottom:12px">💬</div>
+          <div>No feedback submitted yet</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let currentRating = 5;
+function setRating(n) {
+  currentRating = n;
+  document.getElementById('rating-val').value = n;
+  const stars = document.querySelectorAll('.star-btn');
+  stars.forEach((s,i) => { s.textContent = i < n ? '★' : '☆'; s.style.color = i < n ? '#F59E0B' : '#ccc'; });
+}
+setRating(5);
+</script>
+{% endblock %}

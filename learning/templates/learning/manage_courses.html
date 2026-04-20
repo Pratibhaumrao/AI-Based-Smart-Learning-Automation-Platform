@@ -1,0 +1,181 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}Manage Courses{% endblock %}
+{% block content %}
+<div style="margin-bottom:24px">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:2px">Manage Courses</h2>
+  <p style="color:rgba(13,15,26,.5);font-size:.88rem">Create courses, then add quizzes, lectures and e-notes to each one</p>
+</div>
+
+<div class="row g-4">
+  <!-- Create Course Form -->
+  <div class="col-lg-4">
+    <div class="card-glass" style="position:sticky;top:88px">
+      <div class="card-glass-header">
+        <h5 style="font-weight:700;margin:0"><i class="fas fa-plus-circle" style="color:var(--primary)"></i> New Course</h5>
+      </div>
+      <div class="card-glass-body">
+        <!-- AI Description Button -->
+        <div style="margin-bottom:14px">
+          <button onclick="toggleAIDesc()" style="background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:700;font-size:.82rem;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px">
+            <i class="fas fa-wand-magic-sparkles"></i> Generate Description with AI
+          </button>
+          <div id="ai-desc-panel" style="display:none;margin-top:10px;background:rgba(79,70,229,.06);border-radius:10px;padding:12px;border:1px solid rgba(79,70,229,.15)">
+            <div style="font-size:.8rem;font-weight:600;color:var(--primary);margin-bottom:8px"><i class="fas fa-robot"></i> Fill in title, category & difficulty first, then click below</div>
+            <button onclick="runAIDesc()" id="run-desc-btn" style="background:var(--primary);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:.82rem;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:6px">
+              <span id="desc-icon"><i class="fas fa-magic"></i></span> Auto-Fill Description
+            </button>
+          </div>
+        </div>
+
+        <form method="post" id="course-form">
+          {% csrf_token %}
+          <div style="margin-bottom:14px">
+            <label class="form-label-custom">Course Title *</label>
+            <input name="title" id="c-title" type="text" class="form-control-custom" placeholder="e.g. Python for Beginners" required>
+          </div>
+          <div style="margin-bottom:14px">
+            <label class="form-label-custom">Description *</label>
+            <textarea name="description" id="c-desc" class="form-control-custom" rows="3" placeholder="What will students learn?" required></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+            <div>
+              <label class="form-label-custom">Category</label>
+              <select name="category" id="c-cat" class="form-control-custom">
+                <option value="Technology">Technology</option>
+                <option value="Science">Science</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="AI/ML">AI/ML</option>
+                <option value="Language">Language</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label-custom">Difficulty</label>
+              <select name="difficulty" id="c-diff" class="form-control-custom">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+            <div>
+              <label class="form-label-custom">Emoji Icon</label>
+              <input name="emoji" type="text" class="form-control-custom" placeholder="📚" maxlength="5" value="📚">
+            </div>
+            <div>
+              <label class="form-label-custom">Duration</label>
+              <input name="duration" type="text" class="form-control-custom" placeholder="4 weeks" value="4 weeks">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary-custom" style="width:100%;justify-content:center">
+            <i class="fas fa-plus"></i> Create Course
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Courses List -->
+  <div class="col-lg-8">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 style="font-weight:700;margin:0">All Courses ({{ courses.count }})</h5>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Category</th>
+              <th>Level</th>
+              <th>Students</th>
+              <th>Content</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in courses %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="font-size:1.5rem">{{ c.emoji }}</span>
+                  <div>
+                    <div style="font-weight:700;font-size:.88rem">{{ c.title }}</div>
+                    <div style="font-size:.74rem;color:rgba(13,15,26,.4)">{{ c.duration }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-size:.83rem">{{ c.category }}</td>
+              <td><span class="badge-role badge-{{ c.difficulty|lower }}">{{ c.difficulty }}</span></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600">
+                  <i class="fas fa-users" style="color:var(--accent);font-size:.75rem"></i>
+                  {{ c.student_count }}
+                </div>
+              </td>
+              <td>
+                <div style="font-size:.78rem;color:rgba(13,15,26,.5)">
+                  <span title="Quizzes"><i class="fas fa-pen-to-square" style="color:var(--primary)"></i> {{ c.quizzes.count }}</span>
+                  &nbsp;
+                  <span title="Lectures"><i class="fab fa-youtube" style="color:#FF0000"></i> {{ c.lectures.count }}</span>
+                  &nbsp;
+                  <span title="E-Notes"><i class="fas fa-file-lines" style="color:#059669"></i> {{ c.enotes.count }}</span>
+                </div>
+              </td>
+              <td>
+                <a href="{% url 'manage_course_content' c.id %}" class="btn-primary-custom" style="padding:6px 14px;font-size:.78rem">
+                  <i class="fas fa-gear"></i> Manage
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align:center;padding:40px;color:rgba(13,15,26,.4)">
+                No courses yet. Create your first course!
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CSRF = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+
+function toggleAIDesc(){
+  const p = document.getElementById('ai-desc-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+async function runAIDesc(){
+  const title = document.getElementById('c-title').value.trim();
+  const category = document.getElementById('c-cat').value;
+  const difficulty = document.getElementById('c-diff').value;
+  if(!title){ alert('Please enter a course title first.'); return; }
+
+  const btn = document.getElementById('run-desc-btn');
+  const icon = document.getElementById('desc-icon');
+  btn.disabled = true;
+  icon.innerHTML = '<span style="width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .7s linear infinite"></span>';
+
+  try {
+    const res = await fetch('/api/ai/description/0/', {
+      method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+      body: JSON.stringify({title, category, difficulty})
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+    document.getElementById('c-desc').value = data.description;
+    document.getElementById('ai-desc-panel').style.display = 'none';
+  } catch(e) {
+    alert('AI failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    icon.innerHTML = '<i class="fas fa-magic"></i>';
+  }
+}
+</script>
+{% endblock %}

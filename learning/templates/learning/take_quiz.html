@@ -1,0 +1,43 @@
+{% extends 'learning/base.html' %}
+{% block page_title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div style="max-width:700px;margin:0 auto">
+  <div style="margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+      <span style="font-size:2rem">{{ quiz.course.emoji }}</span>
+      <div>
+        <h2 style="font-size:1.4rem;font-weight:800;margin:0">{{ quiz.title }}</h2>
+        <p style="color:rgba(13,15,26,.5);font-size:.85rem;margin:0">{{ quiz.course.title }} · {{ questions|length }} questions</p>
+      </div>
+    </div>
+    <div style="background:rgba(67,56,202,.08);border-radius:10px;padding:10px 16px;font-size:.83rem;color:var(--primary);font-weight:500">
+      <i class="fas fa-info-circle"></i> Score 70% or above to earn a certificate!
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for q in questions %}
+    <div class="card-glass mb-4 fade-up" style="animation-delay:{{ forloop.counter0 }}00ms;opacity:0">
+      <div class="card-glass-body">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:16px">
+          <span style="background:var(--primary);color:white;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;margin-right:10px">{{ forloop.counter }}</span>
+          {{ q.question }}
+        </div>
+        {% for opt in q.options %}
+        <label class="quiz-option">
+          <input type="radio" name="q{{ forloop.parentloop.counter0 }}" value="{{ opt }}">
+          <span>{{ opt }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+      <a href="{% url 'quizzes' %}" class="btn-outline-custom"><i class="fas fa-arrow-left"></i> Back</a>
+      <button type="submit" class="btn-primary-custom"><i class="fas fa-paper-plane"></i> Submit Quiz</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
